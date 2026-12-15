@@ -35,13 +35,14 @@ const PhotoViewer = ({ fileName, alt, width, height, sizes = "", className = "" 
         else setImageUrl(fileName);
     }, [fileName, process.env.NEXT_PUBLIC_STATIC_MODE]);
 
-    return imageUrl ? <Image    src={imageUrl} 
-                                onContextMenu={desactivateRightClick}
-                                alt={alt}
-                                width={width}
-                                height={height} 
-                                sizes={sizes}
-                                className={className} /> : <Loading />;
+    return imageUrl ? <Image    src={imageUrl}
+                            onContextMenu={desactivateRightClick}
+                            alt={alt}
+                            width={width}
+                            height={height}
+                            sizes={sizes}
+                            className={className}
+                            unoptimized /> : <Loading />;
 };
 
 export default PhotoViewer;

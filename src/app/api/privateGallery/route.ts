@@ -1,48 +1,91 @@
-import { verifyToken } from '@/../libs/firebaseAdmin.js';
-import { addPrivateGallery, getPrivateGallery} from '@/app/controllers/privateGallery';
+/**
+ * @file route.ts
+ * @description API routes for creating and retrieving private galleries.
+ * @author Yohann Delacroix
+ * @date 2026-12-15
+ */
 
-import { privateGallery } from '@/app/models/privateGallery';
-import { ErrorTypes } from '@/types/errorTypes';
+import { NextRequest } from "next/server";
+import { requireAdmin } from "@/../libs/requireAdmin";
+import {
+    addPrivateGallery,
+    getPrivateGallery
+} from "@/app/controllers/privateGallery";
+
+import { privateGallery } from "@/app/models/privateGallery";
+import { ErrorTypes } from "@/types/errorTypes";
 
 /**
- * 
- * @param req containing a privateGallery object
- * @returns A success or failure message
+ * Creates a new private gallery.
+ * Requires administrator privileges.
+ *
+ * @param req - The request containing a privateGallery object.
+ * @returns A success or failure response.
  */
-export async function POST(req: Request): Promise<Response> {
+export async function POST(req: NextRequest): Promise<Response> {
+
+    // Verify administrator privileges.
+    const authError = await requireAdmin(req);
+    if (authError) return authError;
+
     try {
-        const body = await req.json() as privateGallery; //Read the request's body
-        if (!body) return Response.json({ error: "Missing required fields" }, { status: 400 });
+        const body = await req.json() as privateGallery;
+
+        if (!body) {
+            return Response.json(
+                { error: "Missing required fields" },
+                { status: 400 }
+            );
+        }
 
         const response = await addPrivateGallery(body);
 
-        // Return a response with the created object's ID
-        return Response.json({ message: 'Gallery added', id: response.id }, { status: 201 });
+        return Response.json(
+            { message: "Gallery added", id: response.id },
+            { status: 201 }
+        );
+
     } catch (error) {
-        console.error('Error adding gallery:', error);
+        console.error("Error adding gallery:", error);
 
         if (error instanceof Error) {
-            console.log("error.message = ", error.message)
-            // Check for the specific error of an existing gallery
             if (error.message === ErrorTypes.GALLERY_ALREADY_EXISTS) {
-                return Response.json({ error: 'Gallery with this ID already exists' }, { status: 400 });
+                return Response.json(
+                    { error: "Gallery with this ID already exists" },
+                    { status: 400 }
+                );
             }
         }
 
-        return Response.json({ error: 'Something went wrong' }, { status: 500 });
+        return Response.json(
+            { error: "Something went wrong" },
+            { status: 500 }
+        );
     }
 }
 
-
 /**
- * @param req containing a token
- * @returns all the private galleries
+ * Retrieves all private galleries.
+ * Requires administrator privileges.
+ *
+ * @param req - The incoming HTTP request.
+ * @returns All private galleries or an error response.
  */
-export async function GET(): Promise<Response> {
+export async function GET(req: NextRequest): Promise<Response> {
+
+    // Verify administrator privileges.
+    const authError = await requireAdmin(req);
+    if (authError) return authError;
+
     try {
         const galleries = await getPrivateGallery();
+
         return Response.json(galleries, { status: 200 });
+
     } catch (error) {
-        return Response.json({ error: (error as Error).message }, { status: 500 });
+        return Response.json(
+            { error: (error as Error).message },
+            { status: 500 }
+        );
     }
 }

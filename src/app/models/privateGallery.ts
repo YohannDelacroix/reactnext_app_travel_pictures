@@ -1,7 +1,11 @@
-import { Photo, ShootingInfo, UserInfo } from '../travelmemories/types/galleryTypes';
+import {
+    StoredPhoto,
+    ShootingInfo,
+    UserInfo
+} from '../travelmemories/types/galleryTypes';
 
 export interface privateGallery {
-    photos: Photo[];
+    photos: StoredPhoto[];
     shootingInfo: ShootingInfo;
     unitPrice: number;
     userInfo: UserInfo;

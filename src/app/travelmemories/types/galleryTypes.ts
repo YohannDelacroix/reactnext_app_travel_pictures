@@ -1,10 +1,12 @@
+
 /**
  * @file galleryTypes.ts
- * @description Declares interfaces used for data management on the client side.
+ * @description Declares interfaces used for gallery data management
+ * on the client side and for photo storage.
  */
 
 /**
- * Represents a photo in the gallery.
+ * Represents a photo displayed in the gallery.
  */
 export interface Photo {
     id: string;
@@ -12,7 +14,15 @@ export interface Photo {
     resolution?: string;   // Optional resolution of the photo (e.g., "1920x1080")
     description?: string;
     price?: number;
-    src: string;           // Source URL of the photo
+    src: string;           // S3 path of the watermarked preview
+}
+
+/**
+ * Represents a photo stored in the database.
+ * The original image path must not be exposed through public APIs.
+ */
+export interface StoredPhoto extends Photo {
+    originalSrc: string;   // S3 path of the original image
 }
 
 /**

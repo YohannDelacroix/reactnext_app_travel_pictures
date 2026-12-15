@@ -3,6 +3,9 @@
 #personal files
 notes.txt
 
+# Firestore migration backups
+/scripts/backups/
+
 # dependencies
 /node_modules
 /.pnp
