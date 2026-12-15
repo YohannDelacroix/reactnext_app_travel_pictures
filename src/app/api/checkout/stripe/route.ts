@@ -10,39 +10,67 @@
  * The function uses the Stripe API to create a payment intent and send back the client secret for frontend use.
  */
 
-import { NextResponse } from "next/server";
-import Stripe from "stripe";
+import { NextRequest, NextResponse } from "next/server";
+import { createStripePaymentIntent } from "@/app/controllers/stripe";
 
-// Initialize the Stripe object with your secret key and API version
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
-    apiVersion: "2025-03-31.basil", // Specify the Stripe API version
-});
+export const runtime = "nodejs";
 
 /**
- * @function POST
- * @description
- * This function creates a payment intent with the given amount and currency. It handles
- * incoming requests, processes the data, and returns the client secret needed for the frontend.
- * 
- * @param {Request} req - The incoming HTTP request containing the amount and currency for the payment intent
- * @returns {NextResponse} A JSON response containing the client secret for the payment intent, or an error message
+ * Creates a Stripe PaymentIntent for a selection of photos.
+ *
+ * The payment amount is calculated exclusively on the server
+ * using the gallery information stored in Firestore.
  */
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
     try {
-        // Parse the incoming JSON data to get the amount and currency
-        const { amount, currency } = await req.json();
+        const body = await req.json();
+        const { galleryId, photoIds } = body;
 
-        // Create a payment intent with Stripe
-        const paymentIntent = await stripe.paymentIntents.create({
-            amount,
-            currency,
-            payment_method_types: ["card"], // Specify payment method as card
-        });
+        // Validate the gallery identifier
+        if (
+            typeof galleryId !== "string" ||
+            galleryId.trim().length === 0 ||
+            galleryId.includes("/")
+        ) {
+            return NextResponse.json(
+                { error: "Invalid gallery ID" },
+                { status: 400 }
+            );
+        }
 
-        // Return the client secret for the frontend to use
-        return NextResponse.json({ clientSecret: paymentIntent.client_secret });
+        // Validate the selected photo identifiers
+        if (
+            !Array.isArray(photoIds) ||
+            photoIds.length === 0 ||
+            !photoIds.every(
+                id =>
+                    typeof id === "string" &&
+                    id.trim().length > 0
+            )
+        ) {
+            return NextResponse.json(
+                { error: "Invalid photo selection" },
+                { status: 400 }
+            );
+        }
+
+        // Create the Stripe PaymentIntent
+        const paymentIntent = await createStripePaymentIntent(
+            galleryId,
+            photoIds
+        );
+
+        return NextResponse.json(
+            paymentIntent,
+            { status: 201 }
+        );
+
     } catch (error) {
-        // If an error occurs, return the error message
-        return NextResponse.json({ error: (error as Error).message }, { status: 400 });
+        console.error("Stripe payment creation failed");
+
+        return NextResponse.json(
+            { error: "Unable to create Stripe payment" },
+            { status: 500 }
+        );
     }
 }

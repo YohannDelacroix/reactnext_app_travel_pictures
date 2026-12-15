@@ -1,69 +1,72 @@
 {
-    "galleryHeader":{
-        "greeting":"Bonjour {{modelName}}, vos photos sont prêtes !",
-        "bestDealText":"Obtenez la meilleure offre et achetez la collection complète !",
-        "bestDealButtonText":"Obtenez toutes les photos pour seulement {{maxPrice}}€"
+    "galleryHeader": {
+        "greeting": "Bonjour {{modelName}}, vos photos sont prêtes !",
+        "bestDealText": "Obtenez la meilleure offre et achetez la collection complète !",
+        "bestDealButtonText": "Obtenez toutes les photos pour seulement {{maxPrice}}€"
     },
-    "privateGallery":{
-        "title":"Bienvenue dans votre galerie privée!",
-        "p1":"Revivez votre dernier voyage à <1>{{city}}</1>, <3>{{country}}</3> à travers de superbes photos !",
-        "p2":"Découvrez la galerie et sélectionnez les photos que vous souhaitez acheter et garder pour toujours. Plus vous en prenez, plus le prix diminue !",
-        "p3":"Un immense merci à vous, {{modelName}} ! Grâce à vous, je peux vivre de ma passion, et j’espère que vous allez adorer vos photos !",
-        "clear":"Effacer la sélection"
+    "privateGallery": {
+        "title": "Bienvenue dans votre galerie privée!",
+        "p1": "Revivez votre dernier voyage à <1>{{city}}</1>, <3>{{country}}</3> à travers de superbes photos !",
+        "p2": "Découvrez la galerie et sélectionnez les photos que vous souhaitez acheter et garder pour toujours. Plus vous en prenez, plus le prix diminue !",
+        "p3": "Un immense merci à vous, {{modelName}} ! Grâce à vous, je peux vivre de ma passion, et j’espère que vous allez adorer vos photos !",
+        "clear": "Effacer la sélection"
     },
-    "landingPage":{
-        "title":"Obtenez vos souvenirs de voyage !",
-        "description":"Vous avez rencontré l'un de nos photographes dans la rue ? Accédez aux photos qu'il a prises de vous en entrant l'ID que vous avez reçu dans votre boîte de réception !",
-        "inputPlaceholder":"Entrez l'identifiant de votre galerie",
-        "buttonText":"Regardez-les !"
+    "landingPage": {
+        "title": "Obtenez vos souvenirs de voyage !",
+        "description": "Vous avez rencontré l'un de nos photographes dans la rue ? Accédez aux photos qu'il a prises de vous en entrant l'ID que vous avez reçu dans votre boîte de réception !",
+        "inputPlaceholder": "Entrez l'identifiant de votre galerie",
+        "buttonText": "Regardez-les !"
     },
-    "sidebar":{
-        "total":"Total :",
-        "totalBeforeDiscount":"Total avant remise :",
-        "securePayment":"🔒 Paiement sécurisé avec cryptage SSL.",
-        "instantDelivery":"📩 Livraison instantanée ! Le lien de téléchargement vous sera envoyé par email.",
-        "paymentTitle":"Plus qu'une étape avant d'obtenir vos photos !",
-        "numberPhotos":"Nombre de photos achetées :",
-        "orderSummary":"Récapitulatif de votre commande",
-        "congratulations":"Félicitations ! Vous avez économisé <1>{{savedPrice}}€</1> sur votre commande !",
-        "proceed":"Passer à la caisse",
-        "goToCart":"Aller au panier",
-        "BackToGalery":"Retour à la galerie",
-        "BackToCart":"Retour au panier"
+    "sidebar": {
+        "total": "Total :",
+        "totalBeforeDiscount": "Total avant remise :",
+        "securePayment": "🔒 Paiement sécurisé avec cryptage SSL.",
+        "instantDelivery": "📩 Livraison instantanée ! Le lien de téléchargement vous sera envoyé par email.",
+        "paymentTitle": "Plus qu'une étape avant d'obtenir vos photos !",
+        "numberPhotos": "Nombre de photos achetées :",
+        "orderSummary": "Récapitulatif de votre commande",
+        "congratulations": "Félicitations ! Vous avez économisé <1>{{savedPrice}}€</1> sur votre commande !",
+        "proceed": "Passer à la caisse",
+        "goToCart": "Aller au panier",
+        "BackToGalery": "Retour à la galerie",
+        "BackToCart": "Retour au panier"
     },
-    "cart":{
-        "p1":"Faites votre choix final et validez votre commande.",
-        "p2":"⏳ Vous pouvez encore modifier votre sélection avant de finaliser votre achat.",
-        "clear":"Vider le panier"
+    "cart": {
+        "p1": "Faites votre choix final et validez votre commande.",
+        "p2": "⏳ Vous pouvez encore modifier votre sélection avant de finaliser votre achat.",
+        "clear": "Vider le panier"
     },
-    "cardImage":{
-        "removeMessage":"Êtes-vous sûr de vouloir retirer cette photo de votre panier ?",
-        "removeButtonKeep":"Garder",
-        "removeButtonRemove":"Supprimer",
-        "resolution":"Résolution :",
-        "description":"Description :"
+    "cardImage": {
+        "removeMessage": "Êtes-vous sûr de vouloir retirer cette photo de votre panier ?",
+        "removeButtonKeep": "Garder",
+        "removeButtonRemove": "Supprimer",
+        "resolution": "Résolution :",
+        "description": "Description :"
     },
-    "payment":{
-        "nameLabel":"Nom du titulaire de la carte :",
-        "ccLabel":"Numéro de carte :",
-        "expirationLabel":"Date d’expiration :",
-        "cvcLabel":"CVC",
-        "confirmCardButton":"Confirmer et payer",
-        "paypalDescription":"En choisissant ce mode de paiement, vous serez redirigé vers le serveur sécurisé de PayPal et accéderez à votre compte PayPal. Votre commande sera enregistrée une fois votre paiement validé via votre banque en ligne ou votre application mobile.",
-        "ccOption":"Payer par carte",
-        "paypalOption":"Payer avec PayPal",
-        "confirmation":{
-            "completed":{
-                "title":"Merci pour votre achat !",
-                "p1":"Votre paiement a été traité avec succès et vous avez acheté {{selectedPhotosLength}} photo{{s}} pour <1>{{totalPrice}}€</1>.",
-                "p2":"📩 Le lien de téléchargement sera envoyé sous peu à l’adresse <1>{{userEmail}}</1>."
+    "payment": {
+        "nameLabel": "Nom du titulaire de la carte :",
+        "ccLabel": "Numéro de carte :",
+        "expirationLabel": "Date d’expiration :",
+        "cvcLabel": "CVC",
+        "confirmCardButton": "Confirmer et payer",
+        "paypalDescription": "En choisissant ce mode de paiement, vous serez redirigé vers le serveur sécurisé de PayPal et accéderez à votre compte PayPal. Votre commande sera enregistrée une fois votre paiement validé via votre banque en ligne ou votre application mobile.",
+        "ccOption": "Payer par carte",
+        "paypalOption": "Payer avec PayPal",
+        "confirmation": {
+            "completed": {
+                "title": "Merci pour votre achat !",
+                "p1": "Votre paiement a été traité avec succès et vous avez acheté {{selectedPhotosLength}} photo{{s}} pour <1>{{totalPrice}}€</1>.",
+                "p2": "📩 Le lien de téléchargement sera envoyé sous peu à l’adresse <1>{{userEmail}}</1>."
             },
-            "rejected":{
-                "title":"Un problème est survenu avec votre paiement.",
-                "p1":"Il semble y avoir un problème avec votre moyen de paiement. Veuillez vérifier vos informations ou essayer un autre mode de paiement.",
-                "retryButton":"Réessayer le paiement"
+            "rejected": {
+                "title": "Un problème est survenu avec votre paiement.",
+                "p1": "Il semble y avoir un problème avec votre moyen de paiement. Veuillez vérifier vos informations ou essayer un autre mode de paiement.",
+                "retryButton": "Réessayer le paiement"
             }
-        }
+        },
+        "processingPayment": "Paiement en cours...",
+        "verificationPending": "Votre paiement n'a pas pu être vérifié. Veuillez ne pas effectuer un nouveau paiement.",
+        "creationError": "Impossible d'initialiser le paiement. Veuillez réessayer.",
+        "staticModeUnavailable": "Le paiement est indisponible en mode statique."
     }
-  }
-  
+}

@@ -1,68 +1,72 @@
 {
-    "galleryHeader":{
-        "greeting":"¡Hola {{modelName}}, tus fotos están listas!",
-        "bestDealText":"¡Obtén la mejor oferta y compra toda la colección!",
-        "bestDealButtonText":"Obtén todas las fotos por solo {{maxPrice}}€"
+    "galleryHeader": {
+        "greeting": "¡Hola {{modelName}}, tus fotos están listas!",
+        "bestDealText": "¡Obtén la mejor oferta y compra toda la colección!",
+        "bestDealButtonText": "Obtén todas las fotos por solo {{maxPrice}}€"
     },
-    "privateGallery":{
-        "title":"¡Bienvenido a tu galería privada!",
-        "p1":"¡Revive tu viaje a <1>{{city}}</1>, <3>{{country}}</3> con increíbles fotos!",
-        "p2":"Explora la galería y elige las fotos que quieres comprar y conservar para siempre. ¡Cuantas más fotos compres, más baja el precio!",
-        "p3":"¡Muchísimas gracias, {{modelName}}! Gracias a ti, puedo vivir de mi pasión, y espero que encuentres tus fotos increíbles.",
-        "clear":"Borrar selección"
+    "privateGallery": {
+        "title": "¡Bienvenido a tu galería privada!",
+        "p1": "¡Revive tu viaje a <1>{{city}}</1>, <3>{{country}}</3> con increíbles fotos!",
+        "p2": "Explora la galería y elige las fotos que quieres comprar y conservar para siempre. ¡Cuantas más fotos compres, más baja el precio!",
+        "p3": "¡Muchísimas gracias, {{modelName}}! Gracias a ti, puedo vivir de mi pasión, y espero que encuentres tus fotos increíbles.",
+        "clear": "Borrar selección"
     },
-    "landingPage":{
-        "title":"¡Consigue tus recuerdos de viaje!",
-        "description":"¿Acabas de encontrarte con uno de nuestros fotógrafos en la calle? ¡Accede a las fotos que te tomó introduciendo el ID que recibiste en tu bandeja de entrada!",
-        "inputPlaceholder":"Introduce el identificador de tu galería",
-        "buttonText":"¡Míralas!"
+    "landingPage": {
+        "title": "¡Consigue tus recuerdos de viaje!",
+        "description": "¿Acabas de encontrarte con uno de nuestros fotógrafos en la calle? ¡Accede a las fotos que te tomó introduciendo el ID que recibiste en tu bandeja de entrada!",
+        "inputPlaceholder": "Introduce el identificador de tu galería",
+        "buttonText": "¡Míralas!"
     },
-    "sidebar":{
-        "total":"Total:",
-        "totalBeforeDiscount":"Total antes del descuento:",
-        "securePayment":"🔒 Pago seguro con cifrado SSL.",
-        "instantDelivery":"📩 ¡Entrega instantánea! El enlace de descarga se enviará por correo electrónico.",
-        "paymentTitle":"¡Solo un paso más para conseguir tus fotos!",
-        "numberPhotos":"Número de fotos compradas:",
-        "orderSummary":"Resumen de tu pedido",
-        "congratulations":"¡Felicidades! Has ahorrado <1>{{savedPrice}}€</1> en tu pedido.",
-        "proceed":"Proceder al pago",
-        "goToCart":"Ir al carrito",
-        "BackToGalery":"Volver a la galería",
-        "BackToCart":"Volver al carrito"
+    "sidebar": {
+        "total": "Total:",
+        "totalBeforeDiscount": "Total antes del descuento:",
+        "securePayment": "🔒 Pago seguro con cifrado SSL.",
+        "instantDelivery": "📩 ¡Entrega instantánea! El enlace de descarga se enviará por correo electrónico.",
+        "paymentTitle": "¡Solo un paso más para conseguir tus fotos!",
+        "numberPhotos": "Número de fotos compradas:",
+        "orderSummary": "Resumen de tu pedido",
+        "congratulations": "¡Felicidades! Has ahorrado <1>{{savedPrice}}€</1> en tu pedido.",
+        "proceed": "Proceder al pago",
+        "goToCart": "Ir al carrito",
+        "BackToGalery": "Volver a la galería",
+        "BackToCart": "Volver al carrito"
     },
-    "cart":{
-        "p1":"Elige tus fotos finales y completa tu pedido.",
-        "p2":"⏳ Aún puedes modificar tu selección antes de finalizar la compra.",
-        "clear":"Vaciar el carrito"
+    "cart": {
+        "p1": "Elige tus fotos finales y completa tu pedido.",
+        "p2": "⏳ Aún puedes modificar tu selección antes de finalizar la compra.",
+        "clear": "Vaciar el carrito"
     },
-    "cardImage":{
-        "removeMessage":"¿Estás seguro de que quieres eliminar esta foto de tu carrito?",
-        "removeButtonKeep":"Conservar",
-        "removeButtonRemove":"Eliminar",
-        "resolution":"Resolución:",
-        "description":"Descripción:"
+    "cardImage": {
+        "removeMessage": "¿Estás seguro de que quieres eliminar esta foto de tu carrito?",
+        "removeButtonKeep": "Conservar",
+        "removeButtonRemove": "Eliminar",
+        "resolution": "Resolución:",
+        "description": "Descripción:"
     },
-    "payment":{
-        "nameLabel":" Nombre del titular de la tarjeta:",
-        "ccLabel":"Número de tarjeta:",
-        "expirationLabel":"Fecha de vencimiento:",
-        "cvcLabel":"CVC",
-        "confirmCardButton":"Confirmar y pagar",
-        "paypalDescription":"Al elegir este método de pago, serás redirigido al servidor seguro de PayPal y accederás a tu cuenta de PayPal. Tu pedido se registrará una vez que hayas validado tu pago en tu banca en línea o en tu aplicación móvil.",
-        "ccOption":"Pagar con tarjeta",
-        "paypalOption":"Pagar con PayPal",
-        "confirmation":{
-            "completed":{
-                "title":"¡Gracias por tu compra!",
-                "p1":"Tu pago se ha procesado con éxito y has comprado {{selectedPhotosLength}} foto{{s}} por <1>{{totalPrice}}€</1>.",
-                "p2":"📩 El enlace de descarga se enviará en breve a <1>{{userEmail}}</1>."
+    "payment": {
+        "nameLabel": " Nombre del titular de la tarjeta:",
+        "ccLabel": "Número de tarjeta:",
+        "expirationLabel": "Fecha de vencimiento:",
+        "cvcLabel": "CVC",
+        "confirmCardButton": "Confirmar y pagar",
+        "paypalDescription": "Al elegir este método de pago, serás redirigido al servidor seguro de PayPal y accederás a tu cuenta de PayPal. Tu pedido se registrará una vez que hayas validado tu pago en tu banca en línea o en tu aplicación móvil.",
+        "ccOption": "Pagar con tarjeta",
+        "paypalOption": "Pagar con PayPal",
+        "confirmation": {
+            "completed": {
+                "title": "¡Gracias por tu compra!",
+                "p1": "Tu pago se ha procesado con éxito y has comprado {{selectedPhotosLength}} foto{{s}} por <1>{{totalPrice}}€</1>.",
+                "p2": "📩 El enlace de descarga se enviará en breve a <1>{{userEmail}}</1>."
             },
-            "rejected":{
-                "title":"Ha ocurrido un problema con tu pago.",
-                "p1":"Parece que hubo un problema con tu método de pago. Por favor, verifica tus datos de pago o intenta con otro método.",
-                "retryButton":"Reintentar el pago"
+            "rejected": {
+                "title": "Ha ocurrido un problema con tu pago.",
+                "p1": "Parece que hubo un problema con tu método de pago. Por favor, verifica tus datos de pago o intenta con otro método.",
+                "retryButton": "Reintentar el pago"
             }
-        }
+        },
+        "processingPayment": "Procesando el pago...",
+        "verificationPending": "No se ha podido verificar tu pago. Por favor, no realices otro pago.",
+        "creationError": "No se ha podido iniciar el pago. Inténtalo de nuevo.",
+        "staticModeUnavailable": "El pago no está disponible en modo estático."
     }
-  }
+}

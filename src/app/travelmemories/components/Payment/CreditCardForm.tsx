@@ -1,127 +1,316 @@
-"use client"
-import React, { useState } from 'react'
-import FormInput from './FormInput'
-import { formInputType, paymentCcFormDataType } from './types/formInputTypes';
-import LinkButton, { buttonType } from '../LinkButton';
-import { PATH_PAYMENT_CONFIRMATION } from "@/constants/paths"
-import { Trans, useTranslation } from 'react-i18next';
-import { useStripe, useElements, CardElement } from "@stripe/react-stripe-js";
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../store/store';
-import { setPaymentStatus } from '../../store/userSlice';
-import { paymentStatusType } from '../../types/paymentStatusType';
-import { useRouter } from 'next/navigation';
+"use client";
+
+import React, { useRef, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
+import {
+    useStripe,
+    useElements,
+    CardElement,
+} from "@stripe/react-stripe-js";
+
+import { useDispatch, useSelector } from "react-redux";
+import { useRouter } from "next/navigation";
+
+import { RootState } from "../../store/store";
+import { setPaymentStatus } from "../../store/userSlice";
+import { paymentStatusType } from "../../types/paymentStatusType";
+import { PATH_PAYMENT_CONFIRMATION } from "@/constants/paths";
 
 /**
- * Renders a credit card form with the help of FormInput components
- * @returns a credit card form 
+ * Renders the Stripe credit card payment form.
+ *
+ * The payment amount is calculated on the server
+ * and the payment is verified before confirmation.
  */
 const CreditCardForm = () => {
     const stripe = useStripe();
     const elements = useElements();
-    const [name, setName] = useState("");
-    const [loading, setLoading] = useState(false);
+
     const dispatch = useDispatch();
     const router = useRouter();
-    const totalPrice = useSelector((state: RootState) => state.cart.totalPrice); 
-    const paymentStatus = useSelector((state: RootState) => state.user.paymentStatus);
+    const { t } = useTranslation();
 
-    const handlePaymentSuccess = () => {
-        dispatch(setPaymentStatus(paymentStatusType.COMPLETED));
-    };
+    const [loading, setLoading] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
+    const [cardComplete, setCardComplete] = useState(false);
+    const [verificationPending, setVerificationPending] =
+        useState(false);
 
-    const handlePaymentFailure = () => {
-        dispatch(setPaymentStatus(paymentStatusType.FAILED));
-    };
+    const processingRef = useRef(false);
 
-    // State to control the form inputs
-    const [formData, setFormData] = useState<paymentCcFormDataType>({
-        [formInputType.CC_HOLDER]: "",
-        [formInputType.CC_NUMBER]: "",
-        [formInputType.CC_EXP]: "",
-        [formInputType.CC_CVC]: "",
-    });
+    // Retrieve the gallery and selected photos from Redux
+    const galleryId = useSelector(
+        (state: RootState) => state.gallery.galleryId
+    );
 
-    const handleSubmit = async (event: React.FormEvent) => {
+    const selectedPhotos = useSelector(
+        (state: RootState) => state.cart.selectedPhotos
+    );
+
+    const isStaticMode =
+        process.env.NEXT_PUBLIC_STATIC_MODE === "true";
+
+    const disabled =
+        !stripe ||
+        !elements ||
+        !cardComplete ||
+        !galleryId ||
+        selectedPhotos.length === 0 ||
+        loading ||
+        verificationPending ||
+        isStaticMode;
+
+    /**
+     * Creates and confirms a Stripe payment.
+     */
+    const handleSubmit = async (
+        event: React.FormEvent<HTMLFormElement>
+    ) => {
         event.preventDefault();
-        if (!stripe || !elements) return;
 
-        setLoading(true);
-
-        // Ask the backend for client secret IDs
-        const res = await fetch("/api/checkout/stripe", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ amount: Math.round(totalPrice * 100), currency: "eur" }),
-        });
-
-        const { clientSecret } = await res.json();
-
-        // Stripe checks for card number
-        const result = await stripe.confirmCardPayment(clientSecret, {
-            payment_method: {
-                card: elements.getElement(CardElement)!,
-                billing_details: { name },
-            },
-        });
-
-        if (result.error) {
-            console.error(result.error.message);
-            dispatch(setPaymentStatus(paymentStatusType.FAILED));
-            router.push(PATH_PAYMENT_CONFIRMATION);
-        } else if (result.paymentIntent.status === "succeeded") {
-            console.log("payment successful")
-            dispatch(setPaymentStatus(paymentStatusType.COMPLETED));
-            router.push(PATH_PAYMENT_CONFIRMATION); 
+        if (
+            !stripe ||
+            !elements ||
+            disabled ||
+            processingRef.current
+        ) {
+            return;
         }
 
-        setLoading(false);
+        const cardElement = elements.getElement(CardElement);
+
+        if (!cardElement) {
+            return;
+        }
+
+        processingRef.current = true;
+
+        setLoading(true);
+        setErrorMessage("");
+
+        let paymentConfirmationStarted = false;
+
+        try {
+            // Retrieve the selected photo identifiers
+            const photoIds = selectedPhotos.map(
+                photo => photo.id
+            );
+
+            // Create the PaymentIntent on the server
+            const createResponse = await fetch(
+                "/api/checkout/stripe",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        galleryId,
+                        photoIds,
+                    }),
+                }
+            );
+
+            const createData = await createResponse.json();
+
+            if (
+                !createResponse.ok ||
+                typeof createData.id !== "string" ||
+                typeof createData.clientSecret !== "string"
+            ) {
+                throw new Error(
+                    "Unable to create Stripe payment"
+                );
+            }
+
+            // Confirm the payment using Stripe Elements
+            paymentConfirmationStarted = true;
+
+            const result = await stripe.confirmCardPayment(
+                createData.clientSecret,
+                {
+                    payment_method: {
+                        card: cardElement,
+                    },
+                }
+            );
+
+            // Handle an explicitly declined payment
+            if (result.error) {
+                if (result.error.type === "card_error") {
+                    dispatch(
+                        setPaymentStatus(
+                            paymentStatusType.FAILED
+                        )
+                    );
+
+                    router.push(PATH_PAYMENT_CONFIRMATION);
+
+                    return;
+                }
+
+                throw new Error(
+                    "Stripe payment confirmation uncertain"
+                );
+            }
+
+            // Verify the Stripe client response
+            if (
+                !result.paymentIntent ||
+                result.paymentIntent.id !== createData.id ||
+                result.paymentIntent.status !== "succeeded"
+            ) {
+                throw new Error(
+                    "Stripe payment not confirmed"
+                );
+            }
+
+            // Verify the payment directly on our backend
+            const confirmResponse = await fetch(
+                "/api/checkout/stripe/confirm-payment",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        paymentIntentId:
+                            result.paymentIntent.id,
+                    }),
+                }
+            );
+
+            const confirmData = await confirmResponse.json();
+
+            if (
+                !confirmResponse.ok ||
+                confirmData.id !== createData.id ||
+                confirmData.status !== "COMPLETED"
+            ) {
+                throw new Error(
+                    "Unable to verify Stripe payment"
+                );
+            }
+
+            // Update Redux only after server verification
+            dispatch(
+                setPaymentStatus(
+                    paymentStatusType.COMPLETED
+                )
+            );
+
+            router.push(PATH_PAYMENT_CONFIRMATION);
+
+        } catch {
+            if (paymentConfirmationStarted) {
+                // Prevent another payment when the
+                // previous payment status is uncertain
+                setVerificationPending(true);
+
+                setErrorMessage(
+                    t("payment.verificationPending", {
+                        defaultValue:
+                            "Your payment could not be verified. " +
+                            "Please do not attempt another payment.",
+                    })
+                );
+            } else {
+                setErrorMessage(
+                    t("payment.creationError", {
+                        defaultValue:
+                            "Unable to initialize the payment. " +
+                            "Please try again.",
+                    })
+                );
+            }
+
+        } finally {
+            processingRef.current = false;
+            setLoading(false);
+        }
     };
 
-    //Declare the hook translation, enabling <Trans> to work correctly
-    useTranslation();
-
     return (
-        <form className="flex flex-col gap-y-4">
-            {/* Form Inputs 
-            <FormInput type={formInputType.CC_HOLDER} formData={formData} setFormData={setFormData} />
-            <FormInput type={formInputType.CC_NUMBER} formData={formData} setFormData={setFormData} />
-            <FormInput type={formInputType.CC_EXP} formData={formData} setFormData={setFormData} />
-            <FormInput type={formInputType.CC_CVC} formData={formData} setFormData={setFormData} />
-            */}
-            {/* Form Inputs STRIPE */}
+        <form
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-y-4"
+        >
+            {/* Stripe credit card inputs */}
             <div className="border border-gray-300 p-3 rounded-lg bg-white">
-                <CardElement options={{ style: { base: { fontSize: "16px", color: "#1F2937" } } }} />
+                <CardElement
+                    onChange={event => {
+                        setCardComplete(event.complete);
+                    }}
+                    options={{
+                        style: {
+                            base: {
+                                fontSize: "16px",
+                                color: "#1F2937",
+                            },
+                        },
+                    }}
+                />
             </div>
 
-            {/* Form Validation (submit) */}
-            <div className="flex flex-col gap-y-3 mt-4">
-                {/* 
-                <LinkButton href={PATH_PAYMENT_CONFIRMATION}
-                    type={buttonType.PAY_CB}>
-                    <span className="uppercase">
-                        <Trans i18nKey="payment.confirmCardButton"
-                            defaults="Confirm and pay"
-                        />
-                    </span>
-                </LinkButton>
-                 */}
+            {/* Payment error message */}
+            {errorMessage && (
+                <p
+                    role="alert"
+                    className="text-center text-red-600 text-sm"
+                >
+                    {errorMessage}
+                </p>
+            )}
 
-                <button onClick={handleSubmit}
-                    className="block flex justify-center items-center gap-x-2 relative text-black text-center hover:brightness-95 transition-all w-full bg-mygreen py-3 font-bold text-[1.4rem]">
-                    <span className="uppercase">
-                        <Trans i18nKey="payment.confirmCardButton"
-                            defaults="Confirm and pay"
+            {/* Static mode information */}
+            {isStaticMode && (
+                <p className="text-center text-gray-500 text-sm">
+                    <Trans
+                        i18nKey="payment.staticModeUnavailable"
+                        defaults="Payment is unavailable in static mode."
+                    />
+                </p>
+            )}
+
+            {/* Payment validation */}
+            <div className="flex flex-col gap-y-3 mt-4">
+                <button
+                    type="submit"
+                    disabled={disabled}
+                    aria-busy={loading}
+                    className="flex justify-center items-center gap-x-2 relative text-black text-center hover:brightness-95 transition-all w-full bg-mygreen py-3 font-bold text-[1.4rem] disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                    {loading && (
+                        <span
+                            aria-hidden="true"
+                            className="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-black/30 border-t-black"
                         />
+                    )}
+
+                    <span className="uppercase">
+                        {loading ? (
+                            <Trans
+                                i18nKey="payment.processingPayment"
+                                defaults="Processing payment..."
+                            />
+                        ) : (
+                            <Trans
+                                i18nKey="payment.confirmCardButton"
+                                defaults="Confirm and pay"
+                            />
+                        )}
                     </span>
                 </button>
+
                 <p className="text-center">
-                    <Trans i18nKey="sidebar.securePayment"
-                        defaults="🔒 Secure payment with SSL encryption." />
+                    <Trans
+                        i18nKey="sidebar.securePayment"
+                        defaults="🔒 Secure payment with SSL encryption."
+                    />
                 </p>
             </div>
         </form>
-    )
-}
+    );
+};
 
-export default CreditCardForm
+export default CreditCardForm;
