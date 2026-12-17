@@ -32,16 +32,25 @@ export async function POST(req: Request) {
     const sig = req.headers.get("stripe-signature")!;
     const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET!; // The secret for webhook signature validation
 
-    let event;
+    let event: Stripe.Event;
 
     try {
         // Important: Use `.text()` instead of `.json()` to read the raw body for Stripe event verification
         const body = await req.text();
         event = stripe.webhooks.constructEvent(body, sig, endpointSecret); // Verify the event with the signature
-    } catch (err: any) {
-        // If verification fails, log the error and return a 400 response
-        console.error("Webhook Error:", err.message);
-        return NextResponse.json({ error: "Invalid webhook signature" }, { status: 400 });
+    } catch (err: unknown) {
+    // Safely extract the error message from the caught exception
+    const errorMessage = err instanceof Error
+        ? err.message
+        : "Unknown webhook verification error";
+
+    // Log the verification failure and return a 400 response
+    console.error("Webhook Error:", errorMessage);
+
+    return NextResponse.json(
+        { error: "Invalid webhook signature" },
+        { status: 400 }
+    );
     }
 
     // Handle different types of events

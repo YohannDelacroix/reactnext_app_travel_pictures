@@ -1,6 +1,6 @@
 import { db } from "@/../libs/firebaseAdmin";
 import { requireAdmin } from "@/../libs/requireAdmin";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 
 /**
@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
         let exists = true;
 
         while (exists) {
-            shootingId = uuidv4();
+            shootingId = randomUUID();
 
             const docRef = db
                 .collection("privateGallery")

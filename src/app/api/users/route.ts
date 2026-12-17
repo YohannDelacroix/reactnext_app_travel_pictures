@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/../libs/firebaseAdmin";
 import { requireAdmin } from "@/../libs/requireAdmin";
-import admin from "firebase-admin";
+import { getAuth } from "firebase-admin/auth";
+import { FieldValue } from "firebase-admin/firestore";
 
 // [POST] Add a new user (Auth + Firestore)
 export async function POST(req: NextRequest) {
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest) {
         }
 
         // Create the user in Firebase Auth.
-        const userRecord = await admin.auth().createUser({
+        const userRecord = await getAuth().createUser({
             email,
             password,
             displayName,
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
             email,
             displayName: displayName || "",
             role: "user",
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            createdAt: FieldValue.serverTimestamp(),
         };
 
         // Save the user in Firestore.
