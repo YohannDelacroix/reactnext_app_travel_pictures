@@ -28,7 +28,8 @@
  */
 
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/../libs/requireAdmin";
 import { randomUUID } from "node:crypto";
 import { s3 } from "@/../libs/awsConfig";
 import sharp from "sharp";
@@ -137,7 +138,14 @@ const generateWatermarkedPreview = async (
 /**
  * Uploads original images and their optimized previews to S3.
  */
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+    // Restrict photo uploads to authenticated administrators.
+    const authError = await requireAdmin(request);
+
+    if (authError) {
+        return authError;
+    }
+
     try {
         const formData = await request.formData();
 

@@ -36,8 +36,6 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-notes.txt
-
 # env files (can opt-in for committing if needed)
 .env
 .env*
@@ -48,3 +46,11 @@ notes.txt
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Migration reports
+/scripts/migration-report.json
+/scripts/migration-dry-run.json
+
+# Private keys and Firebase service accounts
+*.key
+*serviceAccount*.json

@@ -1,25 +1,44 @@
-import { db } from "@/../libs/firebaseAdmin"; // Firestore instance
+import { db } from "@/../libs/firebaseAdmin";
+import { requireAdmin } from "@/../libs/requireAdmin";
 import { v4 as uuidv4 } from "uuid";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 /**
- * API Route: Generates a unique shooting ID that does not exist in Firebase.
+ * Generates a unique shooting ID that does not exist in Firestore.
+ * Access is restricted to authenticated administrators.
  */
-export async function POST() {
+export async function POST(request: NextRequest) {
+    // Restrict shooting ID generation to administrators.
+    const authError = await requireAdmin(request);
+
+    if (authError) {
+        return authError;
+    }
+
     try {
         let shootingId;
         let exists = true;
 
         while (exists) {
-            shootingId = uuidv4(); // Generate a UUID
-            const docRef = db.collection("privateGallery").doc(shootingId);
+            shootingId = uuidv4();
+
+            const docRef = db
+                .collection("privateGallery")
+                .doc(shootingId);
+
             const docSnapshot = await docRef.get();
-            exists = docSnapshot.exists; // Check if it already exists
+
+            exists = docSnapshot.exists;
         }
 
         return NextResponse.json({ shootingId });
+
     } catch (error) {
         console.error("Error generating shooting ID:", error);
-        return NextResponse.json({ error: "Failed to generate ID" }, { status: 500 });
+
+        return NextResponse.json(
+            { error: "Failed to generate ID" },
+            { status: 500 }
+        );
     }
 }
